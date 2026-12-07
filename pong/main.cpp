@@ -14,6 +14,8 @@ sprite racket;//ракетка игрока
 sprite enemy;//ракетка противника
 sprite ball;//шарик
 
+sprite Block[20][5];
+
 struct {
     int score, balls;//количество набранных очков и оставшихся "жизней"
     bool action = false;//состояние - ожидание (игрок должен нажать пробел) или игра
@@ -38,6 +40,19 @@ void InitGame()
     racket.hBitmap = (HBITMAP)LoadImageA(NULL, "racket.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
     enemy.hBitmap = (HBITMAP)LoadImageA(NULL, "racket_enemy.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
     hBack = (HBITMAP)LoadImageA(NULL, "back.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
+    for (int i = 0; i < 20; i++)
+    {
+        Block[i][0];
+        for (int e = 0; e < 5; e++)
+        {
+            Block[i][e].hBitmap = (HBITMAP)LoadImageA(NULL, "stena.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
+            Block[i][e].height = 100;
+            Block[i][e].width = window.width / 20;
+            Block[i][e].x = Block[i][e].width* i;
+            Block[i][e].y = Block[i][e].height*e+100;
+        }
+    }
+    //stena.hBitmap = (HBITMAP)LoadImageA(NULL, "stena.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
     //------------------------------------------------------
 
     racket.width = 300;
@@ -63,7 +78,7 @@ void InitGame()
 
 void ProcessSound(const char* name)//проигрывание аудиофайла в формате .wav, файл должен лежать в той же папке где и программа
 {
-    PlaySound(TEXT(name), NULL, SND_FILENAME | SND_ASYNC);//переменная name содежрит имя файла. флаг ASYNC позволяет проигрывать звук паралельно с исполнением программы
+    //PlaySound(TEXT(name), NULL, SND_FILENAME | SND_ASYNC);//переменная name содежрит имя файла. флаг ASYNC позволяет проигрывать звук паралельно с исполнением программы
 }
 
 void ShowScore()
@@ -93,7 +108,7 @@ void ProcessInput()
     if (!game.action && GetAsyncKeyState(VK_SPACE))
     {
         game.action = true;
-        ProcessSound("bounce.wav");
+        //ProcessSound("bounce.wav");
     }
 }
 
@@ -141,6 +156,13 @@ void ShowRacketAndBall()
 
     ShowBitmap(window.context, enemy.x - racket.width / 2, 0, racket.width, racket.height, enemy.hBitmap);//ракетка оппонента
     ShowBitmap(window.context, ball.x - ball.rad, ball.y - ball.rad, 2 * ball.rad, 2 * ball.rad, ball.hBitmap, true);// шарик
+    for (size_t i = 0; i < 20; i++)
+    {
+        for (size_t e = 0; e < 5; e++)
+        {
+            ShowBitmap(window.context, Block[i][e].x, Block[i][e].y, Block[i][e].width, Block[i][e].height, Block[i][e].hBitmap);//ракетка оппонента
+        }
+    }
 }
 
 void LimitRacket()
@@ -154,7 +176,7 @@ void CheckWalls()
     if (ball.x < ball.rad || ball.x > window.width - ball.rad)
     {
         ball.dx *= -1;
-        ProcessSound("bounce.wav");
+        //ProcessSound("bounce.wav");
     }
 }
 
@@ -163,7 +185,7 @@ void CheckRoof()
     if (ball.y < ball.rad + racket.height)
     {
         ball.dy *= -1;
-        ProcessSound("bounce.wav");
+        //ProcessSound("bounce.wav");
     }
 }
 
@@ -179,7 +201,7 @@ void CheckFloor()
             ball.speed += 5. / game.score;//но увеличиваем сложность - прибавляем скорости шарику
             ball.dy *= -1;//отскок
             racket.width -= 10. / game.score;//дополнительно уменьшаем ширину ракетки - для сложности
-            ProcessSound("bounce.wav");//играем звук отскока
+            //ProcessSound("bounce.wav");//играем звук отскока
         }
         else
         {//шарик не отбит
@@ -190,7 +212,7 @@ void CheckFloor()
             {
                 game.balls--;//уменьшаем количество "жизней"
 
-                ProcessSound("fail.wav");//играем звук
+                //ProcessSound("fail.wav");//играем звук
 
                 if (game.balls < 0) { //проверка условия окончания "жизней"
 
@@ -257,7 +279,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     InitWindow();//здесь инициализируем все что нужно для рисования в окне
     InitGame();//здесь инициализируем переменные игры
 
-    mciSendString(TEXT("play ..\\Debug\\music.mp3 repeat"), NULL, 0, NULL);
+    //mciSendString(TEXT("play ..\\Debug\\music.mp3 repeat"), NULL, 0, NULL);
     ShowCursor(NULL);
     
     while (!GetAsyncKeyState(VK_ESCAPE))

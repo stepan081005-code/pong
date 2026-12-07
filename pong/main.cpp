@@ -49,7 +49,7 @@ void InitGame()
             Block[i][e].height = 100;
             Block[i][e].width = window.width / 20;
             Block[i][e].x = Block[i][e].width* i;
-            Block[i][e].y = Block[i][e].height*e+100;
+            Block[i][e].y = Block[i][e].height*e+101;
         }
     }
     //stena.hBitmap = (HBITMAP)LoadImageA(NULL, "stena.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);

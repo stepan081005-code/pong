@@ -3,12 +3,14 @@
 //linker::input::additional dependensies Msimg32.lib; Winmm.lib
 
 #include "windows.h"
+#include "math.h"
 
 // секция данных игры  
-typedef struct {
+struct sprite {
     float x, y, width, height, rad, dx, dy, speed;
+    bool hp;
     HBITMAP hBitmap;//хэндл к спрайту шарика 
-} sprite;
+};
 
 sprite racket;//ракетка игрока
 sprite enemy;//ракетка противника
@@ -48,8 +50,9 @@ void InitGame()
             Block[i][e].hBitmap = (HBITMAP)LoadImageA(NULL, "stena.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
             Block[i][e].height = 100;
             Block[i][e].width = window.width / 20;
-            Block[i][e].x = Block[i][e].width* i;
-            Block[i][e].y = Block[i][e].height*e+101;
+            Block[i][e].x = Block[i][e].width * i;
+            Block[i][e].y = Block[i][e].height * e + 101;
+            Block[i][e].hp = true;
         }
     }
     //stena.hBitmap = (HBITMAP)LoadImageA(NULL, "stena.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
@@ -65,7 +68,7 @@ void InitGame()
 
     ball.dy = (rand() % 65 + 35) / 100.;//формируем вектор полета шарика
     ball.dx = -(1 - ball.dy);//формируем вектор полета шарика
-    ball.speed = 20;
+    ball.speed = 1000;
     ball.rad = 35;
     ball.x = racket.x;//x координата шарика - на середие ракетки
     ball.y = racket.y - ball.rad;//шарик лежит сверху ракетки
@@ -74,6 +77,100 @@ void InitGame()
     game.balls = 9;
 
    
+}
+bool ddddd(
+    int x1, int y1,
+    int w1, int h1,
+    int x2, int y2,
+    int w2, int h2
+)
+{
+    if (x1 < x2 + w2 &&
+        x1 + w1 > x2 &&
+        y1 < y2 + h2 &&
+        y1 + h1 > y2)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+
+bool ColiderHelper(
+    sprite sprite1,
+    sprite sprite2)
+{
+    if (sprite1.x < sprite2.x + sprite2.width &&
+        sprite1.x + sprite1.width > sprite2.x &&
+        sprite1.y < sprite2.y + sprite2.height &&
+        sprite1.y + sprite1.height > sprite2.y)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+
+
+
+
+
+
+void colizia(){
+    for (size_t i = 0; i < 20; i++)
+    {
+        for (size_t e = 0; e < 5; e++)
+        {
+            if(ColiderHelper(ball, Block[i][e]) && 
+                Block[i][e].hp == true)
+            {
+                int right = ball.x + ball.rad - Block[i][e].x;
+                int left = Block[i][e].x + Block[i][e].width - ball.x;
+                int up = Block[i][e].y + Block[i][e].height - ball.y;
+                int dawn = ball.y + ball.rad - Block[i][e].y;
+
+                int a = min(left, right);
+                int b = min(up, dawn);
+
+                Block[i][e].hp = false;
+
+                if (a > b)
+                {
+                    
+                     
+                    if (up > dawn)
+                    {
+                        ball.dy *= -1;
+
+                    }
+                    else
+                    {
+                        ball.dy *= -1;
+
+                    }
+                }
+                else
+                {
+                    if (left > right)
+                    {
+                        ball.dx *= -1;
+
+                    }
+                    else
+                    {
+                        ball.dx *= -1;
+
+                    }
+                }
+            }
+        }
+    }
 }
 
 void ProcessSound(const char* name)//проигрывание аудиофайла в формате .wav, файл должен лежать в той же папке где и программа
@@ -142,27 +239,42 @@ void ShowBitmap(HDC hDC, int x, int y, int x1, int y1, HBITMAP hBitmapBall, bool
 
 void ShowRacketAndBall()
 {
-    ShowBitmap(window.context, 0, 0, window.width, window.height, hBack);//задний фон
-    ShowBitmap(window.context, racket.x - racket.width / 2., racket.y, racket.width, racket.height, racket.hBitmap);// ракетка игрока
+    //ShowBitmap(window.context, 0, 0, window.width, window.height, hBack);//задний фон
+    //ShowBitmap(window.context, racket.x - racket.width / 2., racket.y, racket.width, racket.height, racket.hBitmap);// ракетка игрока
 
-    if (ball.dy < 0 && (enemy.x - racket.width / 4 > ball.x || ball.x > enemy.x + racket.width / 4))
+    //
+
+    //for (size_t i = 0; i < 20; i++)
+    //{
+    //    for (size_t e = 0; e < 5; e++)
+    //    {
+    //        if (Block[i][e].hp)
+    //        {
+
+    //            ShowBitmap(window.context, Block[i][e].x, Block[i][e].y, Block[i][e].width, Block[i][e].height, Block[i][e].hBitmap);//ракетка оппонента
+    //        }
+    //    }
+    //}
+    //ShowBitmap(window.context, ball.x - ball.rad, ball.y - ball.rad, 2 * ball.rad, 2 * ball.rad, ball.hBitmap);// шарик
+
+    
+    float a = window.height / 2;
+    float b = window.width / 2;
+    float c = 200;
+    float d = 999;
+    float cat1 = d - b;
+    float cat2 = c - a; 
+    float e = pow(cat1, 2);
+    float i = pow(cat2, 2);
+    float q = sqrt(e + i);
+
+
+
+    for (int i = 0; i < 100; i++)
     {
-        //имитируем разумность оппонента. на самом деле, компьютер никогда не проигрывает, и мы не считаем попадает ли его ракетка по шарику
-        //вместо этого, мы всегда делаем отскок от потолка, а раектку противника двигаем - подставляем под шарик
-        //движение будет только если шарик летит вверх, и только если шарик по оси X выходит за пределы половины длины ракетки
-        //в этом случае, мы смешиваем координаты ракетки и шарика в пропорции 9 к 1
-        enemy.x = ball.x * .1 + enemy.x * .9;
+        SetPixel(window.context, 500 + i, 500 + i, RGB(255, 255, 255));
     }
 
-    ShowBitmap(window.context, enemy.x - racket.width / 2, 0, racket.width, racket.height, enemy.hBitmap);//ракетка оппонента
-    ShowBitmap(window.context, ball.x - ball.rad, ball.y - ball.rad, 2 * ball.rad, 2 * ball.rad, ball.hBitmap, true);// шарик
-    for (size_t i = 0; i < 20; i++)
-    {
-        for (size_t e = 0; e < 5; e++)
-        {
-            ShowBitmap(window.context, Block[i][e].x, Block[i][e].y, Block[i][e].width, Block[i][e].height, Block[i][e].hBitmap);//ракетка оппонента
-        }
-    }
 }
 
 void LimitRacket()
@@ -237,6 +349,7 @@ void ProcessRoom()
     CheckWalls();
     CheckRoof();
     CheckFloor();
+    colizia();
 }
 
 void ProcessBall()
